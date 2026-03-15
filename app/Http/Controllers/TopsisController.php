@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HasilTopsis;
+use App\Models\hasilTopsis;
 use Illuminate\Http\Request;
 use App\Models\Kurir;
 use App\Models\Kriteria;
@@ -48,11 +48,11 @@ class TopsisController extends Controller
         // Tahap: Menyusun daftar periode penilaian
         return Rekap::selectRaw('YEAR(date) as tahun,
             CASE WHEN MONTH(date) BETWEEN 1 AND 6 THEN 1 ELSE 2 END as periode')
-            ->groupBy('tahun', 'periode')
+            ->groupBy('tahun', 'periode') 
             ->orderBy('tahun', 'desc')
             ->orderBy('periode', 'asc')
             ->get()
-            ->map(fn($row) => [
+            ->map(fn($row) => [ 
                 'tahun' => $row->tahun,
                 'periode' => $row->periode,
                 'label' => ($row->periode == 1 ? 'Januari–Juni' : 'Juli–Desember') . ' ' . $row->tahun,
@@ -105,14 +105,20 @@ class TopsisController extends Controller
         return [$nilaiAsliMatrix, $nilaiMatrix];
     }
 
+
     // 8. Normalisasi matriks
     private function normalisasiMatrix($nilaiMatrix, $kriterias)
     {
         // Tahap: Normalisasi matriks keputusan
         $pembagi = [];
         foreach ($kriterias as $kriteria) {
-            $pembagi[$kriteria->id] = sqrt(array_sum(array_map(fn($kurir) => pow($kurir[$kriteria->id] ?? 0, 2), $nilaiMatrix)));
-        }
+        $pembagi[$kriteria->id] =
+            sqrt(
+                array_sum(
+                    array_map(fn($kurir) => pow($kurir[$kriteria->id] ?? 0, 2), $nilaiMatrix)
+                )
+            );
+}
 
         $normalisasi = [];
         foreach ($nilaiMatrix as $kurirId => $kriteriaVals) {

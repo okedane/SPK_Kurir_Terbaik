@@ -53,4 +53,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('topsis', [TopsisController::class, 'index'])->name('topsis.index');
 
+
+   Route::get('/test', function () {
+    echo "Hello World";
+});
+
 });
